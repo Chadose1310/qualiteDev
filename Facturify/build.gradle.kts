@@ -1,7 +1,8 @@
 plugins {
 	java
-	id("org.springframework.boot") version "3.5.7"
+	id("org.springframework.boot") version "3.3.5"
 	id("io.spring.dependency-management") version "1.1.7"
+	id("org.sonarqube") version "4.2.1.3168"
 }
 
 group = "net.api"
@@ -10,7 +11,7 @@ description = "Facturify"
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
+		languageVersion.set(JavaLanguageVersion.of(21))
 	}
 }
 
@@ -26,4 +27,12 @@ dependencies {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+}
+
+sonar {
+	properties {
+		property("sonar.projectKey", "factufy")
+		property("sonar.projectName", "factufy")
+		property("sonar.qualitygate.wait", "true")
+	}
 }
