@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:17
+    container_name: facturify-db
+    environment:
+      POSTGRES_DB: facturify
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./db/facturify.sql:/docker-entrypoint-initdb.d/facturify.sql
+    ports:
+      - "5432:5432"
+
+  app:
+    build:
+      context: ./Facturify
+      dockerfile: Dockerfile
+    container_name: facturify-app
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/facturify
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    ports:
+      - "8080:8080"
