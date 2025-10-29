@@ -1,7 +1,7 @@
-package net.api.Interface;
+package net.api.facturify.Interface;
 
-import net.api.Model.Paiement;
-import net.api.Model.Panier;
+import net.api.facturify.Model.Paiement;
+import net.api.facturify.Model.Panier;
 
 public interface Client {
     public Panier getPanier();

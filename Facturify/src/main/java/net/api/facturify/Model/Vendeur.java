@@ -1,4 +1,4 @@
-package net.api.Model;
+package net.api.facturify.Model;
 
 public class Vendeur {
     private Caisse caisse ;
