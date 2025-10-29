@@ -1,7 +1,6 @@
-package net.api.Model;
+package net.api.facturify.Model;
 
-import net.api.Enum.typePaiement;
-import net.api.Interface.Client;
+import net.api.facturify.Interface.Client;
 
 public class declaredClient implements Client {
     String name;

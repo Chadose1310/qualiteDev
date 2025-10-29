@@ -1,6 +1,6 @@
-package net.api.Model;
+package net.api.facturify.Model;
 
-import net.api.Interface.Client;
+import net.api.facturify.Interface.Client;
 
 import java.util.ArrayList;
 import java.util.List;
