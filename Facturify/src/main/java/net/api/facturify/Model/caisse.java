@@ -1,24 +1,58 @@
 package net.api.facturify.Model;
 
-import net.api.facturify.Interface.Client;
+import jakarta.persistence.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class Caisse {
-    private List<Produit> listProduit;
-    private Client client;
-    public Caisse(){
-        this.listProduit = new ArrayList();
+@Entity
+@Table(name = "caisse")
+public class caisse {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_caisse")
+    private Long idCaisse;
+
+    @JoinColumn(name = "id_client")
+    private Long idClient;
+
+    @OneToMany (mappedBy = "caisse")
+    public List<caisseProduit> caisseProduit;
+
+    public caisse() {
     }
+
+    public Long getIdCaisse() {
+        return idCaisse;
+    }
+
+    public void setIdCaisse(Long idCaisse) {
+        this.idCaisse = idCaisse;
+    }
+
+    public Long getIdClient() {
+        return idClient;
+    }
+
+    public void setIdClient(Long idClient) {
+        this.idClient = idClient;
+    }
+
+    /*
+    private List<produit> listProduit;
+    private Client client;
+    public caisse(){
+        this.listProduit = new ArrayList();
+    }
+
     public void addClient(Client client)
     {
         this.client = client;
     }
-    public void addProduitClient(List<Produit> p){
+    public void addProduitClient(List<produit> p){
         this.listProduit.addAll(p);
     }
+
 
     public int getPrix (){
         int prix = 0;
@@ -52,4 +86,5 @@ public class Caisse {
             }
         }
     }
+    */
 }

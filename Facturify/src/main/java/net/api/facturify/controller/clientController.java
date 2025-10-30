@@ -1,6 +1,6 @@
 package net.api.facturify.controller;
 
-import net.api.facturify.Model.anonymeClient;
+import net.api.facturify.Model.client;
 import net.api.facturify.service.clientService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/clients")
+@RequestMapping("/clients")
 public class clientController {
 
     private final clientService clientService;
@@ -19,13 +19,13 @@ public class clientController {
 
     // 🔹 Récupérer tous les clients
     @GetMapping
-    public List<anonymeClient> getAllClients() {
+    public List<client> getAllClients() {
         return clientService.getAllClients();
     }
 
     // 🔹 Récupérer un client par ID
     @GetMapping("/{id}")
-    public ResponseEntity<anonymeClient> getClientById(@PathVariable Integer id) {
+    public ResponseEntity<client> getClientById(@PathVariable Integer id) {
         return clientService.getClientById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -33,13 +33,13 @@ public class clientController {
 
     // 🔹 Créer un client
     @PostMapping
-    public anonymeClient createClient(@RequestBody anonymeClient client) {
+    public client createClient(@RequestBody client client) {
         return clientService.createClient(client);
     }
 
     // 🔹 Mettre à jour un client
     @PutMapping("/{id}")
-    public ResponseEntity<anonymeClient> updateClient(@PathVariable Integer id, @RequestBody anonymeClient newClient) {
+    public ResponseEntity<client> updateClient(@PathVariable Integer id, @RequestBody client newClient) {
         try {
             return ResponseEntity.ok(clientService.updateClient(id, newClient));
         } catch (RuntimeException e) {

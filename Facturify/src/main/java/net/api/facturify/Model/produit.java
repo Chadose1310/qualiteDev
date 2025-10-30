@@ -1,22 +1,74 @@
 package net.api.facturify.Model;
 
-public class Produit {
+import jakarta.persistence.*;
+
+import java.util.List;
+
+@Entity
+@Table(name = "produit")
+public class produit {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "reference")
+    private String reference;
+
+    @Column(name = "libelle")
+    private String libelle;
+
+    @Column(name = "prix")
+    private double prix;
+
+    @OneToMany(mappedBy = "produit")
+    public List<caisseProduit> caisseProduit;
+
+
+    public produit() {
+    }
+
+    public String getReference() {
+        return reference;
+    }
+
+    public void setReference(String reference) {
+        this.reference = reference;
+    }
+
+    public String getLibelle() {
+        return libelle;
+    }
+
+    public void setLibelle(String libelle) {
+        this.libelle = libelle;
+    }
+
+    public double getPrix() {
+        return prix;
+    }
+
+    public void setPrix(double prix) {
+        this.prix = prix;
+    }
+
+    /*
     private int prix;
     private String nom;
     private String description;
     private String couleur ;
     private String libelle;
     private int id;
+     */
 
-    public Produit(int prix, String nom, String description, String couleur, String libelle, int id) {
+    /*
+    public produit(int prix, String nom, String description, String couleur, String libelle, int id) {
         this.prix = prix;
         this.nom = nom;
         this.description = description;
         this.couleur = couleur;
         this.libelle = libelle;
         this.id = id;
-
     }
+
 
     public int getPrix() {
         return prix;
@@ -68,4 +120,5 @@ public class Produit {
     public String toString() {
         return "Le nom du produit est: "+this.nom +" de couleur: "+this.couleur +" de libelle: "+this.libelle+" et de description: "+this.description;
     }
+     */
 }

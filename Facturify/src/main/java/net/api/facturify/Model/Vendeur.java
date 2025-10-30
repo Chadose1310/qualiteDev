@@ -1,14 +1,14 @@
 package net.api.facturify.Model;
 
 public class Vendeur {
-    private Caisse caisse ;
+    private caisse caisse ;
 
     public Vendeur (){
-        this.caisse = new Caisse();
+        this.caisse = new caisse();
 
 
     }
-    public Caisse getCaisse() {
+    public caisse getCaisse() {
         return caisse;
     }
 }
