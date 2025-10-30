@@ -1,6 +1,6 @@
 package net.api.facturify.service;
 
-import net.api.facturify.Model.anonymeClient;
+import net.api.facturify.Model.client;
 import net.api.facturify.repository.clientRepository;
 import org.springframework.stereotype.Service;
 
@@ -16,19 +16,19 @@ public class clientService {
         this.clientRepository = clientRepository;
     }
 
-    public List<anonymeClient> getAllClients() {
+    public List<client> getAllClients() {
         return clientRepository.findAll();
     }
 
-    public Optional<anonymeClient> getClientById(Integer id) {
+    public Optional<client> getClientById(Integer id) {
         return clientRepository.findById(id);
     }
 
-    public anonymeClient createClient(anonymeClient client) {
+    public client createClient(client client) {
         return clientRepository.save(client);
     }
 
-    public anonymeClient updateClient(Integer id, anonymeClient newClient) {
+    public client updateClient(Integer id, client newClient) {
         return clientRepository.findById(id)
                 .map(existing -> {
                     existing.setNom(newClient.getNom());

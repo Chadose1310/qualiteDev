@@ -1,11 +1,13 @@
 package net.api.facturify.Interface;
 
-import net.api.facturify.Model.Paiement;
-import net.api.facturify.Model.Panier;
+import net.api.facturify.Model.facture;
+import net.api.facturify.Model.panier;
+
+import java.util.List;
 
 public interface Client {
-    public Panier getPanier();
-    public Paiement getPaiement();
+    public panier getPanier();
+    public List<facture> getPaiement();
     public boolean isDeclared();
 
 

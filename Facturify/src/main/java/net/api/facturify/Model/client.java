@@ -1,11 +1,12 @@
 package net.api.facturify.Model;
 
 import jakarta.persistence.*;
-import net.api.facturify.Interface.Client;
+
+import java.util.List;
 
 @Entity
 @Table(name = "client")
-public class anonymeClient implements Client {
+public class client {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,18 +21,16 @@ public class anonymeClient implements Client {
 
     @ManyToOne
     @JoinColumn(name = "id_panier")
-    private Panier panier;
+    private panier panier;
 
-    @ManyToOne
-    @JoinColumn(name = "id_facture")
-    private Paiement paiement;
-
-    public anonymeClient(Paiement paiement) {
-         panier = new Panier();
-         this.paiement = paiement;
+    public client(facture facture) {
+         panier = new panier();
+         /*
+         this.facture = facture;
+         */
     }
 
-    public anonymeClient() {
+    public client() {
 
     }
 
@@ -59,27 +58,12 @@ public class anonymeClient implements Client {
         this.siret = siret;
     }
 
-    public void setPaiement(Paiement paiement) {
-        this.paiement = paiement;
-    }
-
-    public void setPanier(Panier panier) {
+    public void setPanier(panier panier) {
         this.panier = panier;
     }
 
-    @Override
-    public Panier getPanier() {
-        return this.panier;
+    public panier getPanier() {
+        return panier;
     }
 
-
-    @Override
-    public Paiement getPaiement() {
-        return this.paiement;
-    }
-
-    @Override
-    public boolean isDeclared() {
-        return false;
-    }
 }
