@@ -20,8 +20,9 @@ public class clientService {
         return clientRepository.findAll();
     }
 
-    public Optional<client> getClientById(Integer id) {
-        return clientRepository.findById(id);
+    public client getClientById(Integer id) {
+        return clientRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Client non trouvé avec id " + id));
     }
 
     public client createClient(client client) {

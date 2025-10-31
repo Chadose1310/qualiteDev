@@ -26,13 +26,29 @@ CREATE TABLE public.produit (
 );
 
 -- =============================
+-- TABLE CLIENT
+-- =============================
+CREATE SEQUENCE public.client_id_client_seq AS integer START WITH 1 INCREMENT BY 1 CACHE 1;
+
+CREATE TABLE public.client (
+    id_client integer NOT NULL DEFAULT nextval('public.client_id_client_seq'::regclass),
+    nom character varying(100) NOT NULL,
+    siret character varying(14),
+    PRIMARY KEY (id_client)
+);
+
+-- =============================
 -- TABLE PANIER
 -- =============================
 CREATE SEQUENCE public.panier_id_panier_seq AS integer START WITH 1 INCREMENT BY 1 CACHE 1;
 
 CREATE TABLE public.panier (
     id_panier integer NOT NULL DEFAULT nextval('public.panier_id_panier_seq'::regclass),
-    PRIMARY KEY (id_panier)
+    id_client integer NOT NULL,
+    PRIMARY KEY (id_panier),
+    CONSTRAINT fk_client_panier FOREIGN KEY (id_client)
+        REFERENCES public.client (id_client)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE public.panier_produit (
@@ -46,22 +62,6 @@ CREATE TABLE public.panier_produit (
     CONSTRAINT fk_produit_panier FOREIGN KEY (reference_produit)
         REFERENCES public.produit (reference)
         ON DELETE CASCADE
-);
-
--- =============================
--- TABLE CLIENT
--- =============================
-CREATE SEQUENCE public.client_id_client_seq AS integer START WITH 1 INCREMENT BY 1 CACHE 1;
-
-CREATE TABLE public.client (
-    id_client integer NOT NULL DEFAULT nextval('public.client_id_client_seq'::regclass),
-    nom character varying(100) NOT NULL,
-    siret character varying(14),
-    id_panier integer,
-    PRIMARY KEY (id_client),
-    CONSTRAINT fk_panier_client FOREIGN KEY (id_panier)
-        REFERENCES public.panier (id_panier)
-        ON DELETE SET NULL
 );
 
 -- =============================

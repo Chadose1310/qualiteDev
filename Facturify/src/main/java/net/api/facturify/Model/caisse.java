@@ -19,6 +19,11 @@ public class caisse {
     @OneToMany (mappedBy = "caisse")
     public List<caisseProduit> caisseProduit;
 
+    public caisse(Long idCaisse, Long idClient) {
+        this.idCaisse = idCaisse;
+        this.idClient = idClient;
+    }
+
     public caisse() {
     }
 

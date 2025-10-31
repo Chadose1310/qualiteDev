@@ -22,6 +22,19 @@ public class produit {
     @OneToMany(mappedBy = "produit")
     public List<caisseProduit> caisseProduit;
 
+    public produit(String reference, String libelle, double prix) {
+        this.reference = reference;
+        this.libelle = libelle;
+        this.prix = prix;
+    }
+
+    public List<caisseProduit> getCaisseProduit() {
+        return caisseProduit;
+    }
+
+    public void setCaisseProduit(List<caisseProduit> caisseProduit) {
+        this.caisseProduit = caisseProduit;
+    }
 
     public produit() {
     }
