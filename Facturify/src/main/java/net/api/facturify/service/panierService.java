@@ -20,8 +20,9 @@ public class panierService {
         return panierRepository.findAll();
     }
 
-    public Optional<panier> getpanierById(Integer id) {
-        return panierRepository.findById(id);
+    public panier getpanierById(Integer id) {
+        return panierRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Panier non trouvé avec id " + id));
     }
 
     public panier createpanier(panier panier) {

@@ -23,8 +23,9 @@ public class factureService {
         return factureRepository.findAll();
     }
 
-    public Optional<facture> getfactureById(Integer id) {
-        return factureRepository.findById(id);
+    public facture getfactureById(Integer id) {
+        return factureRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Facture non trouvé avec id " + id));
     }
 
     public facture createfacture(facture facture) {

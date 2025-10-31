@@ -36,9 +36,12 @@ public class factureController {
     // 🔹 Récupérer un facture par ID
     @GetMapping("/{id}")
     public ResponseEntity<facture> getfactureById(@PathVariable Integer id) {
-        return factureService.getfactureById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            facture facture = factureService.getfactureById(id);
+            return ResponseEntity.ok().body(facture);
+        } catch(RuntimeException e){
+            return ResponseEntity.notFound().build();
+        }
     }
 
     // 🔹 Créer un facture

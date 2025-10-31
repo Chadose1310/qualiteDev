@@ -1,6 +1,7 @@
 package net.api.facturify.controller;
 
 import net.api.facturify.Model.caisse;
+import net.api.facturify.Model.client;
 import net.api.facturify.service.caisseService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,9 +27,12 @@ public class caisseController {
     // 🔹 Récupérer un caisse par ID
     @GetMapping("/{id}")
     public ResponseEntity<caisse> getcaisseById(@PathVariable Integer id) {
-        return caisseService.getCaissetById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            caisse caisse = caisseService.getCaissetById(id);
+            return ResponseEntity.ok().body(caisse);
+        } catch(RuntimeException e){
+            return ResponseEntity.notFound().build();
+        }
     }
 
     // 🔹 Créer un caisse

@@ -26,8 +26,9 @@ public class produitService {
         return produitRepository.findAll();
     }
 
-    public Optional<produit> getproduitById(String id) {
-        return produitRepository.findById(id);
+    public produit getproduitById(String id) {
+        return produitRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Produit non trouvé avec id " + id));
     }
 
     public produit createproduit(produit produit) {

@@ -1,5 +1,6 @@
 package net.api.facturify.controller;
 
+import net.api.facturify.Model.panier;
 import net.api.facturify.Model.produit;
 import net.api.facturify.service.produitService;
 import org.springframework.http.ResponseEntity;
@@ -26,9 +27,12 @@ public class produitController {
     // 🔹 Récupérer un produit par ID
     @GetMapping("/{id}")
     public ResponseEntity<produit> getproduitById(@PathVariable String id) {
-        return produitService.getproduitById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            produit produit = produitService.getproduitById(id);
+            return ResponseEntity.ok().body(produit);
+        } catch(RuntimeException e){
+            return ResponseEntity.notFound().build();
+        }
     }
 
     // 🔹 Créer un produit
