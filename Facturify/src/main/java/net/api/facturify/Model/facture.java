@@ -29,6 +29,21 @@ public class facture {
     @JoinColumn(name = "id_caisse")
     private caisse caisse;
 
+    public facture(int id, String date, Double somme_ttc, Double prix_total, client client, caisse caisse, int solde) {
+        this.id = id;
+        this.date = date;
+        this.somme_ttc = somme_ttc;
+        this.prix_total = prix_total;
+        this.client = client;
+        this.caisse = caisse;
+        this.solde = solde;
+    }
+
+    public facture(client client, caisse caisse) {
+        this.client = client;
+        this.caisse = caisse;
+    }
+
     private typePaiement type;
     private int solde;
     public facture(typePaiement type, int solde) {

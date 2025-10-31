@@ -1,5 +1,6 @@
 package net.api.facturify.controller;
 
+import net.api.facturify.Model.facture;
 import net.api.facturify.Model.panier;
 import net.api.facturify.service.panierService;
 import org.springframework.http.ResponseEntity;
@@ -26,9 +27,12 @@ public class panierController {
     // 🔹 Récupérer un panier par ID
     @GetMapping("/{id}")
     public ResponseEntity<panier> getPanierById(@PathVariable Integer id) {
-        return panierService.getpanierById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            panier panier = panierService.getpanierById(id);
+            return ResponseEntity.ok().body(panier);
+        } catch(RuntimeException e){
+            return ResponseEntity.notFound().build();
+        }
     }
 
     // 🔹 Créer un panier

@@ -21,4 +21,6 @@ public class panierProduit {
 
     @Column(name = "quantite")
     private int quantite;
+
+
 }

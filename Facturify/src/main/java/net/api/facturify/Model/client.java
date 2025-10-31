@@ -19,15 +19,10 @@ public class client {
     @Column(name = "siret")
     private String siret;
 
-    @ManyToOne
-    @JoinColumn(name = "id_panier")
-    private panier panier;
-
-    public client(facture facture) {
-         panier = new panier();
-         /*
-         this.facture = facture;
-         */
+    public client(Integer id, String nom, String siret) {
+        this.id = id;
+        this.nom = nom;
+        this.siret = siret;
     }
 
     public client() {
@@ -56,14 +51,6 @@ public class client {
 
     public void setSiret(String siret) {
         this.siret = siret;
-    }
-
-    public void setPanier(panier panier) {
-        this.panier = panier;
-    }
-
-    public panier getPanier() {
-        return panier;
     }
 
 }

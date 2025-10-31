@@ -26,9 +26,12 @@ public class clientController {
     // 🔹 Récupérer un client par ID
     @GetMapping("/{id}")
     public ResponseEntity<client> getClientById(@PathVariable Integer id) {
-        return clientService.getClientById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            client client = clientService.getClientById(id);
+            return ResponseEntity.ok().body(client);
+        } catch(RuntimeException e){
+            return ResponseEntity.notFound().build();
+        }
     }
 
     // 🔹 Créer un client

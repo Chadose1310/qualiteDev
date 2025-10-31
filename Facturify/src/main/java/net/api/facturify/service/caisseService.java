@@ -23,8 +23,9 @@ public class caisseService {
         return caisseRepository.findAll();
     }
 
-    public Optional<caisse> getCaissetById(Integer id) {
-        return caisseRepository.findById(id);
+    public caisse getCaissetById(Integer id) {
+        return caisseRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Caisse non trouvé avec id " + id));
     }
 
     public caisse createCaisse(caisse caisse) {
