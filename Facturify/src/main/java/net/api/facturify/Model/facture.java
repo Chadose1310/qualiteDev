@@ -1,7 +1,11 @@
 package net.api.facturify.Model;
 
 import jakarta.persistence.*;
-import net.api.facturify.Enum.typePaiement;
+import net.api.facturify.Enum.StatusFacture;
+import net.api.facturify.Convertor.Convert;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "facture")
@@ -13,13 +17,11 @@ public class facture {
     private int id;
 
     @Column(name = "date_facture")
-    private String date;
+    private LocalDateTime createdAt;
 
-    @Column(name = "somme_ttc")
-    private Double somme_ttc;
-
-    @Column(name = "prix_total")
-    private Double prix_total;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private StatusFacture status;
 
     @ManyToOne
     @JoinColumn(name = "id_client")
@@ -29,62 +31,40 @@ public class facture {
     @JoinColumn(name = "id_caisse")
     private caisse caisse;
 
-    public facture(int id, String date, Double somme_ttc, Double prix_total, client client, caisse caisse, int solde) {
-        this.id = id;
-        this.date = date;
-        this.somme_ttc = somme_ttc;
-        this.prix_total = prix_total;
-        this.client = client;
-        this.caisse = caisse;
-        this.solde = solde;
-    }
+    @Column(precision = 19, scale = 2)
+    private BigDecimal totalHt;
 
-    public facture(client client, caisse caisse) {
-        this.client = client;
-        this.caisse = caisse;
-    }
+    @Column(precision = 19, scale = 2)
+    private BigDecimal totalTva;
 
-    private typePaiement type;
-    private int solde;
-    public facture(typePaiement type, int solde) {
-        this.type = type;
-        this.solde = solde;
-    }
+    @Column(precision = 19, scale = 2)
+    private BigDecimal totalTtc;
+
+    private int paidCents;
+    private int remainingCents;
 
     public facture() {
-
     }
+
 
     public int getId() {
         return id;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public String getDate() {
-        return date;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
-    public void setDate(String date) {
-        this.date = date;
+    public StatusFacture getStatus() {
+        return status;
     }
 
-    public Double getSomme_ttc() {
-        return somme_ttc;
-    }
-
-    public void setSomme_ttc(Double somme_ttc) {
-        this.somme_ttc = somme_ttc;
-    }
-
-    public Double getPrix_total() {
-        return prix_total;
-    }
-
-    public void setPrix_total(Double prix_total) {
-        this.prix_total = prix_total;
+    public void setStatus(StatusFacture status) {
+        this.status = status;
     }
 
     public client getClient() {
@@ -92,7 +72,7 @@ public class facture {
     }
 
     public void setClient(client client) {
-        client = client;
+        this.client = client;
     }
 
     public caisse getCaisse() {
@@ -103,25 +83,110 @@ public class facture {
         this.caisse = caisse;
     }
 
-    public typePaiement getType() {
-        return type;
+    public BigDecimal getTotalHt() {
+        return totalHt;
     }
 
-    public void setType(typePaiement type) {
-        this.type = type;
+    public void setTotalHt(BigDecimal totalHt) {
+        this.totalHt = totalHt;
     }
 
-    public int getSolde() {
-        return solde;
+    public BigDecimal getTotalTva() {
+        return totalTva;
     }
 
-    public void setSolde(int solde) {
-        this.solde = solde;
+    public void setTotalTva(BigDecimal totalTva) {
+        this.totalTva = totalTva;
     }
 
-    /*
-    public typePaiement getPaiement(){return this.type;}
-    public void setPaiement(typePaiement type){this.type = type;}
-    public int getSolde(){return this.solde;}
-    */
-}
+    public BigDecimal getTotalTtc() {
+        return totalTtc;
+    }
+
+    public void setTotalTtc(BigDecimal totalTtc) {
+        this.totalTtc = totalTtc;
+    }
+
+    public int getPaidCents() {
+        return paidCents;
+    }
+
+    public void setPaidCents(int paidCents) {
+        this.paidCents = paidCents;
+    }
+
+    public int getRemainingCents() {
+        return remainingCents;
+    }
+
+    public void setRemainingCents(int remainingCents) {
+        this.remainingCents = remainingCents;
+    }
+
+    public void initialize(BigDecimal totalHt, BigDecimal totalTva, BigDecimal totalTtc) {
+        if (totalHt.signum() < 0) {
+            throw new IllegalArgumentException("totalHt ne doit pas etre negatif");
+        }
+        if (totalTva.signum() < 0) {
+            throw new IllegalArgumentException("totalTva ne doit pas etre negatif");
+        }
+        if (totalTtc.signum() < 0) {
+            throw new IllegalArgumentException("totalTtc ne doit pas etre negatif");
+        }
+
+
+        this.status = StatusFacture.DRAFT;
+        this.totalHt = totalHt.setScale(2, RoundingMode.HALF_UP);
+        this.totalTva = totalTva.setScale(2, RoundingMode.HALF_UP);
+        this.totalTtc=totalHt.add(totalTva).setScale(2, RoundingMode.HALF_UP);
+        this.paidCents = 0;
+        setRemainingCents(Convert.toCents(this.totalTtc));
+
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        assertConsistent();
+    }
+
+    private void assertConsistent() {
+        BigDecimal recomputedTtc = this.totalHt.add(this.totalTva).setScale(2, RoundingMode.HALF_UP);
+        if (this.totalTtc == null || this.totalTtc.compareTo(recomputedTtc) != 0) {
+            throw new IllegalStateException("totalTtc incohérent avec ht+tva");
+        }
+        if (this.paidCents < 0) {
+            throw new IllegalStateException("paidCents négatif");
+        }
+        int expectedRemaining = Convert.toCents(this.totalTtc) - this.paidCents;
+        if (this.remainingCents < 0 || this.remainingCents != expectedRemaining) {
+            throw new IllegalStateException("remainingCents incohérent");
+        }
+    }
+
+    public void markPendingPayment() {
+        if (this.status != StatusFacture.DRAFT) {
+            throw new IllegalStateException("status inconsistent");
+        }
+        this.status = StatusFacture.PENDING_PAYMENT;
+    }
+
+    public void applyPayment(int amountCents) {
+        if (this.status != StatusFacture.PENDING_PAYMENT) {
+            throw new IllegalStateException("Facture non payable (status != PENDING_PAYMENT)");
+        }
+        if (amountCents <= 0) {
+            throw new IllegalArgumentException("amountCents doit être > 0");
+        }
+        if (amountCents > this.remainingCents) {
+            throw new IllegalArgumentException("amountCents dépasse le restant");
+        }
+        this.paidCents += amountCents;
+        this.remainingCents = Convert.toCents(totalTtc) - paidCents;
+        if (this.remainingCents==0) {
+            this.status = StatusFacture.PAID;
+        }
+        assertConsistent();
+    }
+    public boolean isPaid() {
+        return this.status == StatusFacture.PAID;
+    }
+    }

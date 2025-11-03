@@ -23,4 +23,36 @@ public class panierProduit {
     private int quantite;
 
 
+    public panierProduit() {}
+    public panierProduitId getId() {
+        return id;
+    }
+
+    public void setId(panierProduitId id) {
+        this.id = id;
+    }
+
+    public panier getPanier() {
+        return panier;
+    }
+
+    public void setPanier(panier panier) {
+        this.panier = panier;
+    }
+
+    public produit getProduit() {
+        return produit;
+    }
+
+    public void setProduit(produit produit) {
+        this.produit = produit;
+    }
+
+    public int getQuantite() {
+        return quantite;
+    }
+
+    public void setQuantite(int quantite) {
+        this.quantite = quantite;
+    }
 }

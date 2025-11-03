@@ -9,46 +9,36 @@ public class panier {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_panier")
-    private Long id;
+    private Integer id;
 
     @Column(name = "id_client")
-    private Long id_client;
+    private Integer id_client;
 
-    public panier(Long id, Long id_client) {
+    public panier(Integer id, Integer id_client) {
         this.id = id;
         this.id_client = id_client;
     }
 
     public panier() {}
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
-    public Long getId_client() {
+    public Integer getId_client() {
         return id_client;
     }
 
-    public void setId_client(Long id_client) {
+    public void setId_client(Integer id_client) {
         this.id_client = id_client;
     }
 
-    /*
-    List<produit> produitList =new ArrayList();
-     public void addProduit(produit p){
-         produitList.add(p);
 
-     }
 
-     public void deleteProduit(produit p){
-         produitList.remove(p);
-     }
-     public List<produit> getProduitList(){
-         return produitList;
-     }
-     */
+
+
 }

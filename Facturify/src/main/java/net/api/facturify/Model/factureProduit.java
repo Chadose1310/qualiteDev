@@ -21,4 +21,36 @@ public class factureProduit {
 
     @Column(name = "quantite")
     private int quantite;
+
+    public factureProduitId getId() {
+        return id;
+    }
+
+    public void setId(factureProduitId id) {
+        this.id = id;
+    }
+
+    public facture getFacture() {
+        return facture;
+    }
+
+    public void setFacture(facture facture) {
+        this.facture = facture;
+    }
+
+    public produit getProduit() {
+        return produit;
+    }
+
+    public void setProduit(produit produit) {
+        this.produit = produit;
+    }
+
+    public int getQuantite() {
+        return quantite;
+    }
+
+    public void setQuantite(int quantite) {
+        this.quantite = quantite;
+    }
 }

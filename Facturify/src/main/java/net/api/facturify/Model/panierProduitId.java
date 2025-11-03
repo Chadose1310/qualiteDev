@@ -14,6 +14,15 @@ public class panierProduitId {
     @Column(name = "reference_produit", nullable = false, updatable = true)
     private long referenceProduit;
 
+    public panierProduitId(Integer panierId, String refProduit) {
+        this.idpanier = panierId;
+        this.referenceProduit = Integer.parseInt(refProduit);
+    }
+
+    public panierProduitId() {
+
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(idpanier, referenceProduit);
