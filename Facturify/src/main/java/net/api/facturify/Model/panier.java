@@ -12,11 +12,11 @@ public class panier {
     private Integer id;
 
     @Column(name = "id_client")
-    private Integer id_client;
+    private Integer idClient;
 
     public panier(Integer id, Integer id_client) {
         this.id = id;
-        this.id_client = id_client;
+        this.idClient = id_client;
     }
 
     public panier() {}
@@ -30,15 +30,11 @@ public class panier {
     }
 
     public Integer getId_client() {
-        return id_client;
+        return idClient;
     }
 
     public void setId_client(Integer id_client) {
-        this.id_client = id_client;
+        this.idClient = id_client;
     }
-
-
-
-
 
 }

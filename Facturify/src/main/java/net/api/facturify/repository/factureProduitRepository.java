@@ -6,5 +6,4 @@ import net.api.facturify.Model.factureProduitId;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface factureProduitRepository extends JpaRepository<factureProduit, factureProduitId> {
-    find
 }
