@@ -5,7 +5,7 @@ import net.api.facturify.Enum.StatusFacture;
 import net.api.facturify.Convertor.Convert;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "facture")
@@ -17,7 +17,7 @@ public class facture {
     private int id;
 
     @Column(name = "date_facture")
-    private LocalDateTime createdAt;
+    private LocalDate createdAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
@@ -55,11 +55,11 @@ public class facture {
         this.id = id;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public LocalDate getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
+    public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
     }
 
@@ -147,7 +147,7 @@ public class facture {
         setRemainingCents(Convert.toCents(this.totalTtc));
 
         if (createdAt == null) {
-            createdAt = LocalDateTime.now();
+            createdAt = LocalDate.now();
         }
         assertConsistent();
     }
