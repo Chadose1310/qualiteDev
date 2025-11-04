@@ -51,7 +51,9 @@ public class factureController {
             caisse caisse  = new caisse();
             caisseService.createCaisse(caisse);
             client client = clientService.getClientById(clientid);
-            facture facture = new facture(client, caisse);
+            facture facture = new facture();
+            facture.setClient( client );
+            facture.setCaisse( caisse );
             return factureService.createfacture(facture);
         } catch (Exception e) {
             throw new RuntimeException(e);

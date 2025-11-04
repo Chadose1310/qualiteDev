@@ -7,6 +7,6 @@ import java.util.Optional;
 
 
 public interface panierRepository extends JpaRepository<panier,Integer> {
-    Optional<panier> findByIdClient(Integer idClient);
+    Optional<panier> findByIdClient(Integer id_client);
 
 }

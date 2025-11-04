@@ -44,7 +44,14 @@ public class factureService {
         return factureRepository.save(facture);
     }
 
-
+    public facture updatefacture(Integer id, facture newfacture) {
+        return factureRepository.findById(id)
+                .map(existing -> {
+                    existing.setId(newfacture.getId());
+                    return factureRepository.save(existing);
+                })
+                .orElseThrow(() -> new RuntimeException("panier non trouvé avec id " + id));
+    }
 
     public void deletefacture(Integer id) {
         factureRepository.deleteById(id);
