@@ -4,17 +4,22 @@ stages:
   - sonarqube-check
   - deploy
 
-# Jobs d'exemple (tu peux les garder ou les virer)
+# ─────────────────────────────────────────────────────────────────────────────
+# BUILD
+# ─────────────────────────────────────────────────────────────────────────────
 build-job:
   stage: build
-  image: eclipse-temurin:17-jammy
+  image: gradle:8.8.0-jdk17
   script:
     - echo "Compiling the code..."
     - echo "Compile complete."
 
+# ─────────────────────────────────────────────────────────────────────────────
+# TESTS
+# ─────────────────────────────────────────────────────────────────────────────
 unit-test-job:
   stage: test
-  image: eclipse-temurin:17-jammy
+  image: gradle:8.8.0-jdk17
   script:
     - echo "Running unit tests..."
     - sleep 3
@@ -22,20 +27,22 @@ unit-test-job:
 
 lint-test-job:
   stage: test
-  image: eclipse-temurin:17-jammy
+  image: gradle:8.8.0-jdk17
   script:
     - echo "Linting code..."
     - sleep 1
     - echo "No lint issues found."
 
-# Analyse SonarQube via le wrapper Gradle du projet (dans Facturify)
+# ─────────────────────────────────────────────────────────────────────────────
+# SONARQUBE
+# ─────────────────────────────────────────────────────────────────────────────
 sonarqube-check:
   stage: sonarqube-check
-  image: eclipse-temurin:17-jammy
+  image: gradle:8.8.0-jdk17
   variables:
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"   # cache Sonar
-    GIT_DEPTH: "0"                                # fetch complet pour l'analyse
-    # Décommente si tu ne mets pas ces vars dans GitLab > Settings > CI/CD > Variables
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+    # Si nécessaire :
     # SONAR_HOST_URL: "https://sonarcloud.io"
     # SONAR_TOKEN: "${SONAR_TOKEN}"
   cache:
@@ -47,19 +54,21 @@ sonarqube-check:
   before_script:
     - cd Facturify
     - pwd && ls -la
-    - chmod +x ./gradlew || true
-    - ./gradlew --version
+    - gradle --version
   script:
-    - ./gradlew --no-daemon clean sonarqube
+    - gradle --no-daemon clean sonarqube
   allow_failure: true
   only:
     - merge_requests
     - master
     - main
 
+# ─────────────────────────────────────────────────────────────────────────────
+# DEPLOY
+# ─────────────────────────────────────────────────────────────────────────────
 deploy-job:
   stage: deploy
-  image: eclipse-temurin:17-jammy
+  image: gradle:8.8.0-jdk17
   environment: production
   script:
     - echo "Deploying application..."
