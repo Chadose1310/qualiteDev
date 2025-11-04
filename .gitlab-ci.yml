@@ -1,69 +1,66 @@
-# This file is a template, and might need editing before it works on your project.
-# This is a sample GitLab CI/CD configuration file that should run without any modifications.
-# It demonstrates a basic 3 stage CI/CD pipeline. Instead of real tests or scripts,
-# it uses echo commands to simulate the pipeline execution.
-#
-# A pipeline is composed of independent jobs that run scripts, grouped into stages.
-# Stages run in sequential order, but jobs within stages run in parallel.
-#
-# For more information, see: https://docs.gitlab.com/ee/ci/yaml/#stages
-#
-# You can copy and paste this template into a new `.gitlab-ci.yml` file.
-# You should not add this template to an existing `.gitlab-ci.yml` file by using the `include:` keyword.
-#
-# To contribute improvements to CI/CD templates, please follow the Development guide at:
-# https://docs.gitlab.com/development/cicd/templates/
-# This specific template is located at:
-# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
-
-stages:          # List of stages for jobs, and their order of execution
+stages:
   - build
   - test
   - sonarqube-check
   - deploy
 
-build-job:       # This job runs in the build stage, which runs first.
+# Jobs d'exemple (tu peux les garder ou les virer)
+build-job:
   stage: build
+  image: eclipse-temurin:17-jammy
   script:
     - echo "Compiling the code..."
     - echo "Compile complete."
 
-unit-test-job:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+unit-test-job:
+  stage: test
+  image: eclipse-temurin:17-jammy
   script:
-    - echo "Running unit tests... This will take about 60 seconds."
-    - sleep 60
+    - echo "Running unit tests..."
+    - sleep 3
     - echo "Code coverage is 90%"
 
-lint-test-job:   # This job also runs in the test stage.
-  stage: test    # It can run at the same time as unit-test-job (in parallel).
+lint-test-job:
+  stage: test
+  image: eclipse-temurin:17-jammy
   script:
-    - echo "Linting code... This will take about 10 seconds."
-    - sleep 10
+    - echo "Linting code..."
+    - sleep 1
     - echo "No lint issues found."
 
-deploy-job:      # This job runs in the deploy stage.
-  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
-  environment: production
-  script:
-    - echo "Deploying application..."
-    - echo "Application successfully deployed."
-
+# Analyse SonarQube via le wrapper Gradle du projet (dans Facturify)
 sonarqube-check:
   stage: sonarqube-check
-  image: gradle:8.2.0-jdk17-jammy
+  image: eclipse-temurin:17-jammy
   variables:
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
-    GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"   # cache Sonar
+    GIT_DEPTH: "0"                                # fetch complet pour l'analyse
+    # Décommente si tu ne mets pas ces vars dans GitLab > Settings > CI/CD > Variables
+    # SONAR_HOST_URL: "https://sonarcloud.io"
+    # SONAR_TOKEN: "${SONAR_TOKEN}"
   cache:
-    key: "${CI_JOB_NAME}"
+    key: "${CI_PROJECT_NAME}-gradle"
     paths:
+      - Facturify/.gradle/
+      - Facturify/build/
       - .sonar/cache
-  script:
+  before_script:
     - cd Facturify
-    - gradle --no-daemon sonarqube
+    - pwd && ls -la
+    - chmod +x ./gradlew || true
+    - ./gradlew --version
+  script:
+    - ./gradlew --no-daemon clean sonarqube
   allow_failure: true
   only:
     - merge_requests
     - master
     - main
+
+deploy-job:
+  stage: deploy
+  image: eclipse-temurin:17-jammy
+  environment: production
+  script:
+    - echo "Deploying application..."
+    - echo "Application successfully deployed."
