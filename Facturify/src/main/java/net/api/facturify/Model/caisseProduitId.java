@@ -12,7 +12,7 @@ public class caisseProduitId {
     private long idCaisse;
 
     @Column(name = "reference_produit", nullable = false, updatable = true)
-    private long referenceProduit;
+    private String referenceProduit;
 
     @Override
     public int hashCode() {

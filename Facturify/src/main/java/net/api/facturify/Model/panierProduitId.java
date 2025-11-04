@@ -12,11 +12,11 @@ public class panierProduitId {
     private long idpanier;
 
     @Column(name = "reference_produit", nullable = false, updatable = true)
-    private long referenceProduit;
+    private String referenceProduit;
 
     public panierProduitId(Integer panierId, String refProduit) {
         this.idpanier = panierId;
-        this.referenceProduit = Integer.parseInt(refProduit);
+        this.referenceProduit = refProduit;
     }
 
     public panierProduitId() {

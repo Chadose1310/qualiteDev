@@ -5,6 +5,7 @@ import net.api.facturify.dto.TotalDetail;
 import net.api.facturify.repository.*;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -71,7 +72,7 @@ public class factureService {
 
         facture facture = new facture();
         facture.setClient(client);
-        facture.setCreatedAt(LocalDateTime.now());
+        facture.setCreatedAt(LocalDate.now());
         facture.initialize(price.getTotalHt(), price.getTotalTva(), price.getTotalTtc());
 
         ajouterProduitDansFacture(facture, panierProduits);
