@@ -2,8 +2,11 @@ plugins {
 	java
 	id("org.springframework.boot") version "3.3.5"
 	id("io.spring.dependency-management") version "1.1.7"
-	id("org.sonarqube") version "4.2.1.3168"
+    id ("org.sonarqube") version "4.2.1.3168"
 }
+
+
+
 
 group = "net.api"
 version = "0.0.1-SNAPSHOT"
@@ -33,9 +36,9 @@ tasks.withType<Test> {
 }
 
 sonar {
-	properties {
-		property("sonar.projectKey", "factufy")
-		property("sonar.projectName", "factufy")
-		property("sonar.qualitygate.wait", "true")
-	}
+    properties {
+        property("sonar.projectKey", "factufy")
+        property("sonar.projectName", "factufy")
+        property("sonar.qualitygate.wait", true)
+    }
 }
