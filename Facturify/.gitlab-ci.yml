@@ -1,19 +1,27 @@
+# Déclenche le pipeline sur push et sur MR
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
 stages:
   - sonarqube-check
   - sonarqube-vulnerability-report
 
-# ------------------------------------------------------------
-# 🔎 Analyse Sonar (qualité + code smells + bugs + dupes)
-# ------------------------------------------------------------
+# =========================
+# 1) Analyse SonarQube
+# =========================
 sonarqube-check:
   stage: sonarqube-check
-  image: gradle:8.10.2-jdk21        # Java 21 indispensable
+  image: gradle:8.10.2-jdk21         # Java 21 requis
   variables:
     SONAR_USER_HOME: "$CI_PROJECT_DIR/.sonar"
-    GIT_DEPTH: "0"                  # Historique Git complet → blame OK
     GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+    GIT_DEPTH: "0"                   # blame complet pour Sonar
   before_script:
-    - cd Facturify                  # ✅ On descend dans le sous-projet
+    - cd Facturify                   # ⚠️ on entre dans le sous-projet
+    # Sanity réseau vers Sonar (utile pour diagnostiquer rapidement)
+    - curl -fsS "$SONAR_HOST_URL/api/server/version"
   cache:
     key: "$CI_JOB_NAME"
     paths:
@@ -24,27 +32,36 @@ sonarqube-check:
     - ./gradlew clean build sonar \
       -D"sonar.host.url=$SONAR_HOST_URL" \
       -D"sonar.token=$SONAR_TOKEN"
-  allow_failure: true               # Ne bloque pas la MR si KO
+    # Si vos tests ne sont pas prêts, vous pouvez temporairement :
+    # - ./gradlew -x test clean build sonar -D"sonar.host.url=$SONAR_HOST_URL" -D"sonar.token=$SONAR_TOKEN"
   rules:
+    # Ne lance que si les variables Sonar existent
     - if: '$SONAR_HOST_URL && $SONAR_TOKEN'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+  allow_failure: true                # ne bloque pas la MR si la gate est KO
 
-# ------------------------------------------------------------
-# 📄 Extraction du rapport SAST Sonar → GitLab
-# ------------------------------------------------------------
+# ============================================
+# 2) Export du rapport SAST Sonar vers GitLab
+# ============================================
 sonarqube-vulnerability-report:
   stage: sonarqube-vulnerability-report
-  before_script:
-    - cd Facturify
+  image: curlimages/curl:8.10.1
+  needs: ["sonarqube-check"]
+  variables:
+    # Définissez SONAR_PROJECT_KEY dans les variables du projet (ex: factufy)
+    SONAR_PROJECT_KEY: "$SONAR_PROJECT_KEY"
   script:
-    - 'curl -sS -u "${SONAR_TOKEN}:" \
-        "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=${SONAR_PROJECT_KEY}&branch=${CI_COMMIT_BRANCH}&pullRequest=${CI_MERGE_REQUEST_IID}" \
-        -o gl-sast-sonar-report.json'
-  allow_failure: true
+    - >
+      curl -fsS -u "${SONAR_TOKEN}:" 
+      "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=${SONAR_PROJECT_KEY}&branch=${CI_COMMIT_BRANCH}&pullRequest=${CI_MERGE_REQUEST_IID}"
+      -o gl-sast-sonar-report.json
   artifacts:
     expire_in: 1 day
     reports:
       sast: gl-sast-sonar-report.json
-  dependencies:
-    - sonarqube-check
   rules:
     - if: '$SONAR_HOST_URL && $SONAR_TOKEN'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+  allow_failure: true
