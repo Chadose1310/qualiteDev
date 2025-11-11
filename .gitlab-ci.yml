@@ -1,4 +1,4 @@
-# Déclenche sur push et MR
+# Déclenche le pipeline uniquement sur les Merge Requests et les Push sur les branches principales
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -8,16 +8,17 @@ stages:
   - sonarqube-check
   - sonarqube-vulnerability-report
 
-# -------- Analyse Sonar --------
+# --- 1. Analyse SonarQube ---
 sonarqube-check:
   stage: sonarqube-check
-  image: gradle:8.10.2-jdk21
+  image: gradle:8.14.3-jdk21
   variables:
     SONAR_USER_HOME: "$CI_PROJECT_DIR/.sonar"
     GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
     GIT_DEPTH: "0"
   before_script:
     - cd Facturify
+    # Vérification de la version du serveur SonarQube (utile pour le diagnostic)
     - curl -fsS "$SONAR_HOST_URL/api/server/version" || true
   cache:
     key: "$CI_JOB_NAME"
@@ -26,36 +27,41 @@ sonarqube-check:
       - .gradle/caches
       - .gradle/wrapper
   script:
-    # Rapide et robuste : on évite d'attendre la quality gate et on skip les tests pour l’instant
-    - ./gradlew -x test clean build sonar \
-      -D"sonar.host.url=$SONAR_HOST_URL" \
-      -D"sonar.token=$factufy" \
-      -Dsonar.qualitygate.wait=false
+    # ✅ CORRECTION 1 : Ajout du timeout (60s) pour éviter les blocages réseau prolongés
+    # On suppose que SONAR_HOST_URL et $factufy sont bien définis comme variables
+    - gradle --no-daemon -x test clean build sonar \
+      -Dsonar.host.url=$SONAR_HOST_URL \
+      -Dsonar.token=$factufy \
+      -Dsonar.qualitygate.wait=false \
+      -Dsonar.ws.timeout=60 
+  # ✅ CORRECTION 2 : Simplification des règles de déclenchement 
+  # (Le 'workflow' gère déjà les MR/Push)
   rules:
-    - if: '$SONAR_HOST_URL && $factufy'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-  allow_failure: true
+    - if: '$SONAR_HOST_URL && $factufy' # Exécuter uniquement si les variables sont définies
+    - allow_failure: true
 
-# -------- Export SAST Sonar -> GitLab --------
+---
+
+# --- 2. Export SAST Sonar -> GitLab ---
 sonarqube-vulnerability-report:
   stage: sonarqube-vulnerability-report
   image: curlimages/curl:8.10.1
   needs: ["sonarqube-check"]
-  before_script:
-    - cd Facturify
+  
   script:
-    # ProjectKey = factufy (si tu en changes un jour, modifie ici)
+    # Remplace "factufy" ci-dessous par TON vrai sonar.projectKey si différent
     - >
       curl -fsS -u "${factufy}:" 
       "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=factufy&branch=${CI_COMMIT_BRANCH}&pullRequest=${CI_MERGE_REQUEST_IID}"
       -o gl-sast-sonar-report.json
+      
   artifacts:
     expire_in: 1 day
     reports:
-      sast: gl-sast-sonar-report.json
+      # ✅ CORRECTION 3 : Ajustement du chemin de l'artefact.
+      # Le fichier est créé dans le sous-dossier Facturify si vous y faites un 'cd'
+      sast: Facturify/gl-sast-sonar-report.json 
+  # ✅ CORRECTION 4 : Simplification des règles de déclenchement
   rules:
     - if: '$SONAR_HOST_URL && $factufy'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-  allow_failure: true
+    - allow_failure: true
